@@ -1,0 +1,5 @@
+/* All periods contain one column per calendar day; longer periods scroll horizontally. */
+body[data-required-role] main .vx-alert-chart.vx-chart-scroll { overflow-x:auto; overflow-y:hidden; padding-top: 32px; height:246px; margin-top:0; }
+body[data-required-role] main .vx-chart-scroll .vx-chart-plot { flex: 1 0 var(--chart-min-width); }
+body[data-required-role] main .vx-chart-scroll .vx-chart-columns { gap:8px; }
+body[data-required-role] main .vx-chart-bar.vx-chart-zero { height:0; min-height:0; border:0; box-shadow:none; }
