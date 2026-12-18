@@ -1,0 +1,25 @@
+/* Loaded in the head after the shared theme, before the first paint. */
+html { background: #080f1d; }
+body.vx-app:not(.vx-shell-ready) :is(.sidebar, .topbar) { visibility: hidden; }
+body.vx-app.vx-page-loading :is(.content, .page-content) { visibility: hidden; }
+body.vx-app.vx-page-loading::after {
+  content: "Loading your workspace…";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  color: #afc9eb;
+  background: radial-gradient(ellipse at 33% 0%, #11213c70, transparent 58%), #080f1d;
+  font: 500 14px/1.45 "Segoe UI", Inter, Arial, sans-serif;
+  letter-spacing: .2px;
+  cursor: progress;
+}
+body.vx-app .startup-error {
+  margin: 16px;
+  padding: 18px 20px;
+  border: 1px solid #a3455f;
+  border-radius: 10px;
+  color: #ffd2dc;
+  background: #3b1a2b;
+}

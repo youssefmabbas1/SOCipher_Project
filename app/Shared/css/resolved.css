@@ -1,0 +1,26 @@
+body.vx-app .resolved-folds {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;margin:16px 0 22px}
+body.vx-app .resolved-folds > details {
+  min-width:0;margin:0;padding:0;border:1px solid #2b4367;border-radius:12px;
+  background:linear-gradient(110deg,#101f38,#0e192e);color:#e2edff;
+}
+body.vx-app .resolved-folds > details[open] {border-color:#405f88}
+body.vx-app .resolved-folds > details > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;
+  font-size:15px;font-weight:650;line-height:1.4;color:#edf5ff;list-style:none;
+  padding:17px 19px;border-radius:11px;
+}
+body.vx-app .resolved-folds > details > summary::-webkit-details-marker {display:none}
+body.vx-app .resolved-folds > details > summary::after {
+  content:'';flex:0 0 auto;width:8px;height:8px;border-right:2px solid #86c9ff;
+  border-bottom:2px solid #86c9ff;transform:rotate(45deg);margin:0 4px 4px 0
+}
+body.vx-app .resolved-folds > details[open] > summary::after {transform:rotate(225deg);margin-bottom:-4px}
+body.vx-app .resolved-folds > details > summary:hover {background:#172d4a}
+body.vx-app .resolved-folds > details > summary:focus-visible {outline:2px solid #87ceff;outline-offset:2px}
+body.vx-app .resolved-body {padding:18px;border-top:1px solid #2b4367;min-width:0;overflow-wrap:anywhere}
+body.vx-app .resolved-body .agent-view,body.vx-app .resolved-body .ag-box {padding:0;border:0;background:none;margin:0}
+body.vx-app .resolved-manager-history {grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){
+  body.vx-app .resolved-body {padding:12px}
+  body.vx-app .resolved-body .kv {grid-template-columns:minmax(0,1fr)}
+}

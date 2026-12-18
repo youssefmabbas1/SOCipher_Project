@@ -1,0 +1,61 @@
+/* Keep scrolling on the page, except on long result lists and viewport-bound dialogs. */
+body.vx-app :is(.tablewrap,.table-wrap,.vx-priority-scroll,.net-logs-wrap,.auth-logs-wrap,.response-audit,.pcap-pre,.action-scroll-panel,.auth-tab-panel[data-auth-panel="timeline"],#logDetails .raw-log) {
+  height:auto!important; max-height:none!important; overflow:visible!important;
+  scrollbar-gutter:auto!important; min-width:0; overflow-wrap:anywhere;
+}
+body.vx-app :is(.pcap-pre,#logDetails .raw-log){white-space:pre-wrap}
+body.vx-app .soc-record-window {
+  box-sizing:border-box; min-width:0; width:100%; max-width:100%;
+  height:auto!important; max-height:none!important; overflow:visible!important;
+  scrollbar-gutter:auto!important; overflow-wrap:anywhere; align-content:start;
+}
+body.vx-app .soc-record-window.soc-record-long {
+  max-height:var(--soc-ten)!important; overflow-y:auto!important; overflow-x:hidden!important;
+  scrollbar-gutter:stable!important; scrollbar-width:thin; scrollbar-color:#5975a4 transparent;
+  overscroll-behavior-y:auto;
+}
+body.vx-app .soc-record-long:focus-visible {outline:2px solid #6bbaff;outline-offset:3px}
+body.vx-app .soc-record-window>table {
+  width:100%!important;max-width:100%;min-width:0!important;table-layout:fixed!important;
+}
+body.vx-app .soc-record-window>table :is(th,td) {
+  min-width:0!important; white-space:normal!important;overflow-wrap:anywhere;
+}
+body.vx-app .soc-record-window>table :is(button,a,.badge) {
+  max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+body.vx-app .soc-record-window :is(.ag-event,li){min-width:0;overflow-wrap:anywhere}
+#retryLogs[hidden]{display:none!important}
+
+body.vx-app .soc-record-window:has(>table){container-type:inline-size}
+body.vx-app .soc-record-window .reassign-controls {min-width:0;flex-wrap:wrap}
+body.vx-app .soc-record-window .reassign-controls select{min-width:0;width:100%;max-width:100%}
+@container (max-width: 850px) {
+  body.vx-app .soc-record-window>table,
+  body.vx-app .soc-record-window>table>tbody{display:block;width:100%}
+  body.vx-app .soc-record-window>table>thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  body.vx-app .soc-record-window>table>tbody>tr {
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr))!important;
+    gap:12px 16px; padding:14px; border:1px solid #2b4268; border-radius:10px;
+    background:#101e36;margin:9px 0;box-sizing:border-box; max-width:100%;
+  }
+  body.vx-app .soc-record-window>table>tbody>tr[hidden]{display:none!important}
+  body.vx-app .soc-record-window>table>tbody>tr>td {
+    display:block!important; min-width:0; width:auto!important; max-width:100%;padding:0!important;
+    border:0;text-align:left!important;font-size:13px;line-height:1.45;
+  }
+  body.vx-app .soc-record-window>table>tbody>tr>td[data-label]::before {
+    display:block;content:attr(data-label);color:#a6bee2;font-weight:600;font-size:11px;margin-bottom:4px;
+  }
+  body.vx-app .soc-record-window td:is([colspan],[data-label="Title"],[data-label="Event"],:has(.reassign-controls)){grid-column:1/-1}
+}
+@container (min-width: 300px) and (max-width: 390px) {
+  body.vx-app .soc-record-window>table>tbody>tr {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+@supports (field-sizing:content) {
+  body.vx-app main textarea {
+    field-sizing:content; height:auto; max-height:none; min-width:0; max-width:100%;
+    overflow-wrap:anywhere; white-space:pre-wrap;
+  }
+}

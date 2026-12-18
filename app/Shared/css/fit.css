@@ -1,0 +1,87 @@
+/* The available panel width accounts for both sidebar and window size. */
+body.vx-app .table-wrap {
+  container-type:inline-size;
+  width:100%;
+  max-width:100%;
+  overflow:visible;
+}
+body.vx-app .panel, body.vx-app .page-content, body.vx-app .filters { min-width:0; max-width:100%; }
+body.vx-app .filters { display:flex; flex-wrap:wrap; gap:10px; }
+body.vx-app .filters :is(input,select) { flex:1 1 145px; min-width:0; max-width:100%; }
+body.vx-app .filters input { flex-basis:245px; }
+body.vx-app .table-wrap table {
+  table-layout:fixed;
+  width:100%;
+  min-width:0;
+  white-space:normal;
+}
+body.vx-app .table-wrap :is(th,td) {
+  min-width:0;
+  padding:11px 6px;
+  line-height:1.45;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  vertical-align:middle;
+}
+body.vx-app .table-wrap td :is(.button,.badge,.alert-view-button) {
+  white-space:normal !important;
+  word-break:normal;
+  overflow-wrap:anywhere;
+  min-width:0;
+  max-width:100%;
+  height:auto;
+  line-height:1.35;
+  padding:6px 7px !important;
+  justify-content:center;
+  text-align:center;
+}
+.table-wrap .alerts-list-table th:nth-child(2) {width:24%}
+.table-wrap .alerts-list-table th:nth-child(3) {width:10%}
+.table-wrap .alerts-list-table th:last-child {width:12%}
+@container (max-width: 900px) {
+  body.vx-app .table-wrap :is(table,tbody) {display:block;width:100%;}
+  body.vx-app .table-wrap thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+  body.vx-app .table-wrap tbody tr {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+    gap:12px 18px;
+    padding:15px;
+    border:1px solid #2b4268;
+    border-radius:10px;
+    background:#101e36;
+    margin:12px 0;
+  }
+  body.vx-app .table-wrap tbody tr td {
+    display:block;
+    width:auto;
+    max-width:100%;
+    min-width:0;
+    padding:0;
+    text-align:left !important;
+    border:0;
+    font-size:13px;
+  }
+  body.vx-app .table-wrap tbody td[data-label]::before {
+    display:block;
+    content:attr(data-label);
+    color:#a6bee2;
+    font-weight:600;
+    font-size:11px;
+    margin-bottom:4px;
+  }
+  body.vx-app .table-wrap td[colspan] {grid-column:1/-1;}
+}
+@container (max-width: 390px) {
+  body.vx-app .table-wrap tbody tr {grid-template-columns:repeat(2,minmax(0,1fr));}
+  body.vx-app .table-wrap :is([data-label="Title"],[data-label="Event"]) {grid-column:1/-1;}
+}
+.table-wrap table:has(#logsTable) th:nth-child(1){width:17%}
+.table-wrap table:has(#logsTable) th:nth-child(2){width:16%}
+.table-wrap table:has(#logsTable) th:nth-child(3){width:37%}
+.table-wrap table:has(#logsTable) th:nth-child(4){width:16%}
+.table-wrap table:has(#logsTable) th:nth-child(5){width:14%}
+#logsTable td,#eventFields p{white-space:normal;overflow-wrap:anywhere}
+#logsTable button{white-space:normal;max-width:100%;padding:8px;min-width:0}
+#eventFields .detail-box:last-child{grid-column:1/-1}
+#logDetails{max-width:min(760px,94vw);max-height:85vh;overflow:auto}
+#logDetails::backdrop{background:#060c1abc}

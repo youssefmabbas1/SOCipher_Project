@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 76" fill="none">
+  <defs>
+    <linearGradient id="edge" x1="3" y1="50" x2="55" y2="13" gradientUnits="userSpaceOnUse"><stop stop-color="#B426F5"/><stop offset=".45" stop-color="#664DF5"/><stop offset="1" stop-color="#19ECF7"/></linearGradient>
+    <linearGradient id="left" x1="8" y1="10" x2="32" y2="67" gradientUnits="userSpaceOnUse"><stop stop-color="#7F31F6"/><stop offset=".48" stop-color="#A12DEA"/><stop offset="1" stop-color="#4E40DE"/></linearGradient>
+    <linearGradient id="right" x1="35" y1="10" x2="49" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#1FEAFF"/><stop offset=".48" stop-color="#14BDE7"/><stop offset="1" stop-color="#4B65F5"/></linearGradient>
+    <linearGradient id="center" x1="18" y1="18" x2="45" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#172E8A"/><stop offset="1" stop-color="#0C1754"/></linearGradient>
+  </defs>
+  <path d="M32 3C22 9 13 10 4 12V30C4 49 14 64 32 73C50 64 60 49 60 30V12C50 10 42 9 32 3Z" fill="url(#edge)"/>
+  <path d="M32 11C24 15 17 17 11 18V31C11 46 18 57 32 65V11Z" fill="url(#left)"/>
+  <path d="M32 11C40 15 47 17 53 18V31C53 46 46 57 32 65V11Z" fill="url(#right)"/>
+  <path d="M32 18C26 21 21 22 16 23V32C16 44 21 52 32 59C43 52 48 44 48 32V23C42 22 37 21 32 18Z" fill="url(#center)"/>
+  <path d="M32 24C28 26 24 27 21 28V34C21 43 25 48 32 53V24Z" fill="#193FC1"/>
+  <path d="M32 24C36 26 40 27 43 28V34C43 43 39 48 32 53V24Z" fill="#101E64"/>
+  <path d="M32 3V11C40 15 47 17 53 18L60 12C50 10 42 9 32 3Z" fill="#40EAFF" fill-opacity=".6"/>
+  <path d="M32 65V73C14 64 4 49 4 30V12L11 18V31C11 46 18 57 32 65Z" fill="#A13DF2" fill-opacity=".35"/>
+</svg>
