@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'role'=>MANAGER,
+    'pages'=>[
+        '/Views/Manager/log-explorer.php'=>'Partials/log-explorer.php',
+        '/Views/Manager/assets.php'=>'Partials/assets.php',
+        '/Views/Manager/dashboard.php'=>'Manager/dashboard.php',
+        '/Views/Manager/assignments.php'=>'Manager/assignments.php',
+        '/Views/Manager/incidents.php'=>'Manager/incidents.php',
+        '/Views/Manager/escalated-incidents.php'=>'Manager/escalated-incidents.php',
+        '/Views/Manager/incident-details.php'=>'Manager/incident-details.php',
+        '/Views/Manager/performance.php'=>'Manager/performance.php',
+        '/Views/Manager/team.php'=>'Manager/team.php',
+        '/Views/Manager/profile.php'=>'Manager/profile.php',
+    ],
+    'reads'=>[],
+    'commands'=>[
+        'updateProfile'=>'profile',
+        'approveUser'=>'account',
+        'resetPassword'=>'account',
+        'deleteAnalystAccount'=>'account',
+        'updateAnalystAccount'=>'account',
+        'notify'=>'notify',
+        'updateSlaSettings'=>'sla',
+        'updateSettings'=>'settings',
+        'assignIncident'=>'workflow',
+        'closeUnassignedIncident'=>'workflow',
+    ],
+    'endpoints'=>[],
+];

@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'role'=>L1,
+    'pages'=>[
+        '/Views/SOC1/dashboard.php'=>'SOC1/dashboard.php',
+        '/Views/SOC1/security-alerts.php'=>'SOC1/security-alerts.php',
+        '/Views/SOC1/alert-details.php'=>'SOC1/alert-details.php',
+        '/Views/SOC1/log-explorer.php'=>'Partials/log-explorer.php',
+        '/Views/SOC1/assets.php'=>'Partials/assets.php',
+        '/Views/SOC1/my-incidents.php'=>'SOC1/my-incidents.php',
+        '/Views/SOC1/escalated-incidents.php'=>'SOC1/escalated-incidents.php',
+        '/Views/SOC1/resolved-incidents.php'=>'SOC1/resolved-incidents.php',
+        '/Views/SOC1/profile.php'=>'SOC1/profile.php',
+    ],
+    'reads'=>[
+        '/api/alerts'=>'alerts',
+        '/api/logs'=>'logs',
+        '/api/assets'=>'assets',
+    ],
+    'commands'=>[
+        'patchLog'=>'log',
+        'patchAlert'=>'alert',
+        'createIncident'=>'workflow',
+        'createAndEscalate'=>'workflow',
+        'escalateAlert'=>'workflow',
+        'escalateIncident'=>'workflow',
+        'finishIncident'=>'workflow',
+        'resolveIncident'=>'workflow',
+    ],
+    'endpoints'=>[],
+];
