@@ -1,0 +1,211 @@
+name: socipher-final
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: socipher-db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set the required value in .env}
+      MARIADB_DATABASE: socipher_data
+      MARIADB_USER: socipher
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set the required value in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - socipher-network
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: socipher-app
+    init: true
+    env_file:
+      - "./AI agent/.env"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: socipher
+      DB_PASS: ${DB_PASSWORD:?Set the required value in .env}
+      WEB_DB: socipher_data
+      AI_DB: socipher_ai
+      AGENT_PORT: 3200
+      PHP_PORT: 3299
+      AGENT_BIND_HOST: 0.0.0.0
+      PHP_CGI_PATH: /usr/bin/php-cgi
+      DUMP_PATH: /usr/bin/mariadb-dump
+      SOCIPHER_BACKUP_DIR: /backups
+      MITRE_STIX_PATH: "/app/AI agent/knowledge/enterprise-attack-9.0.json"
+      SIMULATION_API_TOKEN: ${SIMULATION_API_TOKEN:?Simulation token required}
+      SIM_FIREWALL_URL: http://sim-firewall:4100
+      SIM_ENDPOINT_01_URL: http://sim-endpoint-01:4200
+      SIM_ENDPOINT_02_URL: http://sim-endpoint-02:4200
+    ports:
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+      sim-firewall:
+        condition: service_healthy
+      sim-endpoint-01:
+        condition: service_healthy
+      sim-endpoint-02:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3200/Views/Auth/login.php',{signal:AbortSignal.timeout(6000)}).then(r=>{if(!r.ok)process.exitCode=1;return r.body?.cancel()}).catch(()=>process.exitCode=1)"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 40s
+    networks:
+      - socipher-network
+      - simulation-management
+    restart: unless-stopped
+
+  sim-firewall:
+    build:
+      context: ./docker/firewall
+      dockerfile: Dockerfile
+    container_name: socipher-firewall
+    init: true
+    environment:
+      SIMULATION_API_TOKEN: ${SIMULATION_API_TOKEN:?Simulation token required}
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - firewall_state:/app/state
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      simulation-management:
+        ipv4_address: 10.10.30.254
+      endpoint-network-01:
+        ipv4_address: 10.10.10.254
+      endpoint-network-02:
+        ipv4_address: 10.10.20.254
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health',{headers:{authorization:'Bearer '+process.env.SIMULATION_API_TOKEN},signal:AbortSignal.timeout(5000)}).then(async r=>{const b=await r.json();if(!r.ok||!b.success||!(b.service==='sim-firewall'))process.exitCode=1}).catch(()=>process.exitCode=1)"]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  sim-endpoint-01:
+    build:
+      context: ./docker/endpoint
+      dockerfile: Dockerfile
+    image: socipher-endpoint:3.0
+    pull_policy: build
+    container_name: socipher-endpoint-01
+    hostname: employee-pc-01
+    init: true
+    environment:
+      ENDPOINT_ID: endpoint-01
+      SIMULATION_API_TOKEN: ${SIMULATION_API_TOKEN:?Simulation token required}
+    volumes:
+      - endpoint_01_state:/app/state
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - SETUID
+      - SETGID
+      - SETPCAP
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      simulation-management:
+        ipv4_address: 10.10.30.11
+      endpoint-network-01:
+        ipv4_address: 10.10.10.10
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4200/health',{headers:{authorization:'Bearer '+process.env.SIMULATION_API_TOKEN},signal:AbortSignal.timeout(5000)}).then(async r=>{const b=await r.json();if(!r.ok||!b.success||!(b.endpoint==='endpoint-01'))process.exitCode=1}).catch(()=>process.exitCode=1)"]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  sim-endpoint-02:
+    build:
+      context: ./docker/endpoint
+      dockerfile: Dockerfile
+    image: socipher-endpoint-02:3.0
+    pull_policy: build
+    container_name: socipher-endpoint-02
+    hostname: internal-server-01
+    init: true
+    environment:
+      ENDPOINT_ID: endpoint-02
+      SIMULATION_API_TOKEN: ${SIMULATION_API_TOKEN:?Simulation token required}
+    volumes:
+      - endpoint_02_state:/app/state
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - SETUID
+      - SETGID
+      - SETPCAP
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      simulation-management:
+        ipv4_address: 10.10.30.12
+      endpoint-network-02:
+        ipv4_address: 10.10.20.10
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4200/health',{headers:{authorization:'Bearer '+process.env.SIMULATION_API_TOKEN},signal:AbortSignal.timeout(5000)}).then(async r=>{const b=await r.json();if(!r.ok||!b.success||!(b.endpoint==='endpoint-02'))process.exitCode=1}).catch(()=>process.exitCode=1)"]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+    name: socipher_final_ollama_db_v1
+  backups:
+  firewall_state:
+  endpoint_01_state:
+  endpoint_02_state:
+
+networks:
+  socipher-network:
+    driver: bridge
+
+  simulation-management:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.30.0/24
+
+  endpoint-network-01:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+
+  endpoint-network-02:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24

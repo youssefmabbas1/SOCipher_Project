@@ -1,0 +1,12 @@
+{
+  "name": "socipher",
+  "version": "10.0.0",
+  "private": true,
+  "description": "SOCipher local Node.js server with the XAMPP PHP MVC application",
+  "scripts": {
+    "start": "node \"AI agent/server.js\""
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
