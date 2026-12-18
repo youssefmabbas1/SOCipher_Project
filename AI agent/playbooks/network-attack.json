@@ -1,0 +1,28 @@
+{
+  "id": "network-attack",
+  "category": "Network Attack",
+  "version": 1,
+  "enabled": true,
+  "steps": [
+    {
+      "order": 1,
+      "instruction": "Review source, destination and observed network event."
+    },
+    {
+      "order": 2,
+      "instruction": "Correlate related traffic and service events."
+    },
+    {
+      "order": 3,
+      "instruction": "Compare available traffic evidence with baseline and identify gaps."
+    },
+    {
+      "order": 4,
+      "instruction": "Check authorized indicator reputation and relevant MITRE techniques."
+    },
+    {
+      "order": 5,
+      "instruction": "Assess impact and recommend defensive response subject to approval."
+    }
+  ]
+}

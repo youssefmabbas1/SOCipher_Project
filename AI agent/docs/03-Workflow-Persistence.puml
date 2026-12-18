@@ -1,0 +1,223 @@
+@startuml
+title SOCipher AI | Workflow-Persistence
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+top to bottom direction
+
+package "AI / Startup" {
+  class AgentServer {
+    +env
+    +intervals
+    +port
+    +phpPort
+    +local
+    +base
+    +upstream
+    +token
+    +manual
+    +make
+    +leader
+    +server
+    +child
+    +constructor(environment)
+    +json(res, status, data)
+    +body(req)
+    +api(op, b)
+    +notifyWebsite()
+    +proxy(req, res)
+    +handle(req, res)
+    +loop(name, delay, work)
+    +start()
+  }
+}
+
+package "AI / agents" {
+  class AssessmentPolicy {
+    +assessment(a)
+  }
+}
+
+package "AI / core" {
+
+
+  class AlertWorker {
+    +alerts
+    +incidents
+    +memories
+
+    +constructor(options [alerts, incidents, memories])
+    +stage(job, name, ticket)
+    +processOne(api, make)
+    +indexOne(make)
+  }
+  class SimulationWorkflow {
+    +decide(severity)
+    +owns(incident)
+    +describe(severity, passed)
+  }
+}
+
+package "AI / database" {
+  class DatabaseConnection {
+    +website
+    +agent
+    +constructor(webPool, agentPool)
+    +query(database, sql, params)
+    +first(database, sql, params)
+    +transaction(database, work)
+    +close()
+  }
+}
+
+package "AI / repositories" {
+
+  class AlertRepository {
+    +constructor(database)
+    +enqueue(run, rows, now)
+    +next(run, now)
+    +claim(job, now)
+    +stage(job, name, ticket)
+    +retry(job, error)
+  }
+  class BaseRepository {
+    +database
+    +constructor(database)
+    +query(sql, params)
+    +first(sql, params)
+  }
+  class IncidentRepository {
+    +constructor(database)
+    +findReport(run, ticket)
+    +insert(db, key, report, alert, alertId)
+    +planStep(db, key, index, step, objective, outcome)
+  }
+  class MemoryRepository {
+    +constructor(database)
+    +next(run)
+    +markIndexed(run, item, id)
+  }
+}
+
+package "AI / services" {
+
+  class AlertService {
+    +titleFor(row)
+    +groupAlerts(db, r, options [restart, history])
+    +updatePresentation(db)
+  }
+  class DashboardService {
+    +activityReport(actor)
+    +dashboard(actor, detail)
+  }
+  class IncidentService {
+    +locked(run, fn)
+    +getCase(db, id)
+    +record(db, x, action, message, actor)
+    +notice(db, id, level, text, recipient)
+    +syncTimer(db, r, x, now)
+    +handoff(db, r, x, users, level, reason, now)
+    +deadlines(now)
+    +openTicket(db, r, users, alert)
+  }
+  class IntelligenceService {
+    +observe(row)
+    +indicators(a)
+    +nearby(db, a)
+    +brief(data)
+    +enrich(report, a, logs, options [historical])
+    +writeEvidence(db, prefix, key, report)
+  }
+  class ReputationService {
+    +queueLookup(report, enabled)
+    +backfill()
+  }
+  class ResolutionSlaService {
+    +setDeadline(db, incident, limits)
+    +ensureArrivalClock(db)
+  }
+  class ResponseService {
+    +validatePolicies(db, prefix)
+    +policy(alert, db, prefix)
+    +saveMemory(db, run, ticket)
+    +feedback(b, user)
+  }
+  class WebsiteBridge {
+    +asAlert(row)
+    +website(op, b)
+  }
+  class WorkflowService {
+    +finalizeSimulation(db, r, x, users)
+  }
+}
+
+package "Models / Clock" {
+  class AlertClock {
+    -interval(state)
+    -{static} DEFAULT_INTERVAL
+    -db: Database
+    +__construct(db: Database)
+    +ensureArrivalColumn(): void
+    -state(): array
+    -save(state: array): void
+    -now(): int
+    +control(operation: string, value: ?string): array
+    +releaseNextAlert(): ?array
+  }
+  class ClockRunner {
+    +env
+    +timer
+    +running
+    +php
+    +constructor(env)
+    +command(op, value)
+    +start(resume, onChange)
+    +stop()
+  }
+}
+
+AgentServer ..> AlertWorker : worker delegates
+AgentServer ..> ClockRunner : starts website process
+AgentServer ..> DashboardService : dashboard and activity report delegates
+AgentServer ..> DatabaseConnection : database delegates
+AgentServer ..> IncidentService : deadlines delegate
+AgentServer ..> ReputationService : lookup delegates
+AgentServer ..> ResponseService : policy and feedback
+AgentServer ..> WebsiteBridge : API delegates
+AlertRepository --|> BaseRepository
+AlertService ..> AssessmentPolicy : assessment delegate
+AlertService ..> DatabaseConnection : database delegates
+AlertService ..> IntelligenceService : observe delegate
+AlertService ..> ResolutionSlaService : sqlTime delegate
+AlertService ..> WebsiteBridge : asAlert delegate
+AlertWorker ..> AlertRepository : creates
+AlertWorker ..> IncidentRepository : creates
+AlertWorker ..> IntelligenceService : enrich and writeEvidence
+AlertWorker ..> MemoryRepository : creates
+AlertWorker ..> ReputationService : queueLookup
+AlertWorker ..> ResponseService : policy delegate
+ClockRunner ..> AlertClock : PHP CLI
+ClockRunner ..> AlertService : scheduleNewAlerts delegate
+DashboardService ..> DatabaseConnection : database delegates
+DashboardService ..> IncidentService : decode, tier and terminal delegates
+DatabaseConnection <.. BaseRepository : queries via delegates
+IncidentRepository --|> BaseRepository
+IncidentService ..> DatabaseConnection : database delegates
+IncidentService ..> ResolutionSlaService : resolution deadline
+IntelligenceService ..> DatabaseConnection : database delegates
+MemoryRepository --|> BaseRepository
+ReputationService ..> DatabaseConnection : database delegates
+ResolutionSlaService ..> DatabaseConnection : database delegates
+ResponseService ..> DatabaseConnection : database delegates
+ResponseService ..> IncidentService : feedback and history
+WebsiteBridge ..> IncidentService : incident delegates
+WebsiteBridge ..> IntelligenceService : observe and nearby delegates
+WebsiteBridge ..> ResolutionSlaService : arrival delegate
+WebsiteBridge ..> WorkflowService : finalizeSimulation delegate
+WorkflowService ..> IncidentService : incident operations
+WorkflowService ..> ResponseService : saveMemory
+WorkflowService ..> SimulationWorkflow : decides
+@enduml

@@ -1,0 +1,28 @@
+{
+  "id": "phishing",
+  "category": "Phishing",
+  "version": 1,
+  "enabled": true,
+  "steps": [
+    {
+      "order": 1,
+      "instruction": "Review message and alert evidence."
+    },
+    {
+      "order": 2,
+      "instruction": "Identify available sender domains, links and attachment hashes."
+    },
+    {
+      "order": 3,
+      "instruction": "Correlate related delivery or click events."
+    },
+    {
+      "order": 4,
+      "instruction": "Check authorized indicator reputation and relevant MITRE techniques."
+    },
+    {
+      "order": 5,
+      "instruction": "Assess impact, uncertainty and defensive recommendations."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "unauthorized-access",
+  "category": "Unauthorized Access",
+  "version": 1,
+  "enabled": true,
+  "steps": [
+    {
+      "order": 1,
+      "instruction": "Review authentication event and affected account."
+    },
+    {
+      "order": 2,
+      "instruction": "Correlate failed and successful sign-ins and related hosts."
+    },
+    {
+      "order": 3,
+      "instruction": "Check available MFA and session evidence; identify missing records."
+    },
+    {
+      "order": 4,
+      "instruction": "Check authorized indicators and relevant MITRE techniques."
+    },
+    {
+      "order": 5,
+      "instruction": "Assess severity and recommend analyst review or containment."
+    }
+  ]
+}

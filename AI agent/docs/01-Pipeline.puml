@@ -1,0 +1,261 @@
+@startuml
+title SOCipher AI | Pipeline
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+top to bottom direction
+
+package "AI / Startup" {
+  class AgentServer {
+    +env
+    +intervals
+    +port
+    +phpPort
+    +local
+    +base
+    +upstream
+    +token
+    +manual
+    +make
+    +leader
+    +server
+    +child
+    +constructor(environment)
+    +json(res, status, data)
+    +body(req)
+    +api(op, b)
+    +notifyWebsite()
+    +proxy(req, res)
+    +handle(req, res)
+    +loop(name, delay, work)
+    +start()
+  }
+}
+
+package "AI / agents" {
+  class EvidenceBoundReview {
+    +{static} observations(data)
+    +{static} rationale(data)
+    +{static} applies(role, data)
+    +{static} schema(role, data, format)
+    +{static} guide(role, data)
+    +{static} assertGenerated(role, data, value)
+    +{static} certified(data)
+    +{static} settle(raw, data)
+  }
+  class BaseAgent {
+    -provider
+    -trace
+    +constructor(provider, trace)
+    +role()
+    +schema()
+    +decode(raw)
+    +configure(fields, data, citations)
+    +validate(value, data)
+    +execute(data, attempts)
+  }
+  class GroundingService {
+    +sourceScope(evidence)
+    +reviewTarget(investigation, manager)
+  }
+  class InvalidOutput {
+  }
+  class ManagerAgent {
+    +role()
+    +configure(fields, data, citations)
+    +validate(value, data)
+  }
+  class PlannerAgent {
+    +role()
+    +configure(fields, data)
+    +validate(value, data)
+  }
+  class ReflectionAgent {
+    -grades
+    -rawGrades
+    -case
+    +role()
+    +schema()
+    +rawGrades()
+    +grades()
+    +decode(raw)
+    +execute(data, attempts)
+  }
+  class ReviewPolicy {
+    +readAudit(raw)
+    +settleReview(raw, data)
+    +needsEvidence(options [evidence, warnings, triage])
+    +routeFor(data)
+    +monitoringMatches(p, alert)
+    +checkRoute(manager, data)
+  }
+  class SOC1Agent {
+    +validate(value, data)
+    +role()
+    +configure(fields, data, citations)
+  }
+  class SOC2Agent {
+    +role()
+    +configure(fields, data, citations)
+    +validate(value, data)
+  }
+  class SourceAddressValidator {
+    +sourceAddress(evidence)
+    +validateSourceAddress(role, value, evidence)
+  }
+  class ToolPlanningService {
+    +menuFor(options [alert, approved], external)
+    +authorize(plan, menu)
+    +execute(selected, evidence, mcp, trace)
+  }
+}
+
+package "AI / config" {
+  class AgentConfig {
+    +environment
+    +constructor(environment)
+    +tools()
+    +ollama()
+    +live()
+    +intervals()
+  }
+  class ConfigError {
+  }
+}
+
+package "AI / core" {
+  class AlertWorker {
+    +alerts
+    +incidents
+    +memories
+
+    +constructor(options [alerts, incidents, memories])
+    +stage(job, name, ticket)
+    +processOne(api, make)
+    +indexOne(make)
+  }
+  class InvestigationDeadline {
+    -timer
+    -controller
+    +constructor(ms)
+    +signal()
+    +assert()
+    +fetch(url, init)
+    +run(work)
+    +close()
+  }
+  class InvestigationEngine {
+    -config
+    -connect
+    -onDraft
+    -budget
+    +run
+    +store
+    +constructor(config, options [connect, run, onDraft, budgetMs])
+    +investigate(payload, progress, responsePolicy)
+  }
+  class InvestigationPipeline {
+    +dependencies
+    +soc1
+    +planner
+    +soc2
+    +managerAgent
+    +reflection
+    +fixedWorkflow
+    +constructor(options [provider, trace, mcp, store, external, runId, responsePolicy, onDraft, collected, progress])
+    +prepare(state)
+    +triage(state)
+    +plan(state)
+    +collect(state)
+    +investigateAndReview(state)
+    +release(state)
+    +stages()
+  }
+}
+
+package "AI / factories" {
+  class StrategyFactory {
+    +{static} create(category)
+  }
+}
+
+package "AI / playbooks" {
+  class PlaybookLoader {
+    +load(category)
+    +loadAll()
+  }
+}
+
+package "AI / providers" {
+  class OllamaProvider {
+    -config
+    -chat
+    -calls
+    +constructor(config)
+    +calls()
+    +check()
+    +generate(role, payload, format, debug)
+  }
+}
+
+package "AI / strategies" {
+  class InvestigationStrategy {
+    +category
+    +constructor(category)
+    +loadPlaybook()
+  }
+  class NetworkAttackStrategy {
+    +constructor()
+  }
+  class PhishingStrategy {
+    +constructor()
+  }
+  class UnauthorizedAccessStrategy {
+    +constructor()
+  }
+}
+
+AgentConfig ..> ConfigError : throws
+AgentServer ..> AgentConfig : creates
+AgentServer ..> AlertWorker : worker delegates
+AlertWorker ..> InvestigationEngine : engine factory
+BaseAgent --> OllamaProvider : provider
+BaseAgent ..> SourceAddressValidator : validation delegate
+InvestigationEngine ..> AgentConfig : liveConfig delegate
+InvestigationEngine ..> InvalidOutput : creates
+InvestigationEngine ..> InvestigationDeadline : creates
+InvestigationEngine ..> InvestigationPipeline : stagesFor
+InvestigationEngine ..> OllamaProvider : creates
+InvestigationPipeline ..> GroundingService : sourceScope delegate
+InvestigationPipeline ..> InvalidOutput : creates
+InvestigationPipeline ..> ManagerAgent : creates
+InvestigationPipeline ..> PlannerAgent : creates
+InvestigationPipeline ..> ReflectionAgent : creates
+InvestigationPipeline ..> ReviewPolicy : review delegates
+InvestigationPipeline ..> SOC1Agent : creates
+InvestigationPipeline ..> SOC2Agent : creates
+InvestigationPipeline ..> StrategyFactory : create
+InvestigationPipeline ..> ToolPlanningService : menu delegate
+InvestigationStrategy ..> PlaybookLoader : loadPlaybook delegate
+ManagerAgent --|> BaseAgent
+ManagerAgent ..> ReviewPolicy : routeFor and checkRoute
+NetworkAttackStrategy --|> InvestigationStrategy
+OllamaProvider ..> InvalidOutput : creates
+PhishingStrategy --|> InvestigationStrategy
+PlannerAgent --|> BaseAgent
+PlannerAgent ..> ToolPlanningService : authorize
+ReflectionAgent --|> BaseAgent
+ReflectionAgent ..> ReviewPolicy : readAudit
+SOC1Agent --|> BaseAgent
+SOC2Agent --|> BaseAgent
+SOC2Agent ..> ReviewPolicy : needsEvidence
+StrategyFactory ..> NetworkAttackStrategy : creates
+StrategyFactory ..> PhishingStrategy : creates
+StrategyFactory ..> UnauthorizedAccessStrategy : creates
+UnauthorizedAccessStrategy --|> InvestigationStrategy
+OllamaProvider ..> EvidenceBoundReview : extractive schema and validation
+ReviewPolicy ..> EvidenceBoundReview : certified evidence reconciliation
+@enduml

@@ -1,0 +1,27 @@
+{
+  "name": "socipher-ai",
+  "version": "10.6.0",
+  "private": true,
+  "type": "module",
+  "description": "SOCipher incident automation and MCP integration",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": "./core/engine.js",
+    "./mcp": "./mcp/client.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "mcp": "node mcp/server.js",
+    "setup": "node maintenance/setup.js",
+    "clock": "node ../app/Routes/clock-control.mjs",
+    "reset": "node ../app/Routes/clock-reset.mjs",
+    "begin": "node server.js --resume"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.4",
+    "@langchain/ollama": "1.3.2",
+    "mysql2": "3.26.6"
+  }
+}

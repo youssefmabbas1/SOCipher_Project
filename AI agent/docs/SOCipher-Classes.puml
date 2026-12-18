@@ -1,0 +1,515 @@
+@startuml
+title SOCipher | AI Agent
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+top to bottom direction
+
+package "AI / Startup" {
+  class AgentServer {
+    +env
+    +intervals
+    +port
+    +phpPort
+    +local
+    +base
+    +upstream
+    +token
+    +manual
+    +make
+    +leader
+    +server
+    +child
+    +constructor(environment)
+    +json(res, status, data)
+    +body(req)
+    +api(op, b)
+    +notifyWebsite()
+    +proxy(req, res)
+    +handle(req, res)
+    +loop(name, delay, work)
+    +start()
+  }
+}
+
+package "AI / agents" {
+  class EvidenceBoundReview {
+    +{static} observations(data)
+    +{static} rationale(data)
+    +{static} applies(role, data)
+    +{static} schema(role, data, format)
+    +{static} guide(role, data)
+    +{static} assertGenerated(role, data, value)
+    +{static} certified(data)
+    +{static} settle(raw, data)
+  }
+  class AssessmentPolicy {
+    +assessment(a)
+  }
+  class BaseAgent {
+    -provider
+    -trace
+    +constructor(provider, trace)
+    +role()
+    +schema()
+    +decode(raw)
+    +configure(fields, data, citations)
+    +validate(value, data)
+    +execute(data, attempts)
+  }
+  class GroundingService {
+    +sourceScope(evidence)
+    +reviewTarget(investigation, manager)
+  }
+  class InvalidOutput {
+  }
+  class ManagerAgent {
+    +role()
+    +configure(fields, data, citations)
+    +validate(value, data)
+  }
+  class PlannerAgent {
+    +role()
+    +configure(fields, data)
+    +validate(value, data)
+  }
+  class ReflectionAgent {
+    -grades
+    -rawGrades
+    -case
+    +role()
+    +schema()
+    +rawGrades()
+    +grades()
+    +decode(raw)
+    +execute(data, attempts)
+  }
+  class ReviewPolicy {
+    +readAudit(raw)
+    +settleReview(raw, data)
+    +needsEvidence(options [evidence, warnings, triage])
+    +routeFor(data)
+    +monitoringMatches(p, alert)
+    +checkRoute(manager, data)
+  }
+  class SOC1Agent {
+    +validate(value, data)
+    +role()
+    +configure(fields, data, citations)
+  }
+  class SOC2Agent {
+    +role()
+    +configure(fields, data, citations)
+    +validate(value, data)
+  }
+  class SourceAddressValidator {
+    +sourceAddress(evidence)
+    +validateSourceAddress(role, value, evidence)
+  }
+  class ToolPlanningService {
+    +menuFor(options [alert, approved], external)
+    +authorize(plan, menu)
+    +execute(selected, evidence, mcp, trace)
+  }
+}
+
+package "AI / config" {
+  class AgentConfig {
+    +environment
+    +constructor(environment)
+    +tools()
+    +ollama()
+    +live()
+    +intervals()
+  }
+  class ConfigError {
+  }
+  class InputError {
+  }
+}
+
+package "AI / core" {
+
+
+  class AlertWorker {
+    +alerts
+    +incidents
+    +memories
+
+    +constructor(options [alerts, incidents, memories])
+    +stage(job, name, ticket)
+    +processOne(api, make)
+    +indexOne(make)
+  }
+  class InvestigationDeadline {
+    -timer
+    -controller
+    +constructor(ms)
+    +signal()
+    +assert()
+    +fetch(url, init)
+    +run(work)
+    +close()
+  }
+  class InvestigationEngine {
+    -config
+    -connect
+    -onDraft
+    -budget
+    +run
+    +store
+    +constructor(config, options [connect, run, onDraft, budgetMs])
+    +investigate(payload, progress, responsePolicy)
+  }
+  class InvestigationPipeline {
+    +dependencies
+    +soc1
+    +planner
+    +soc2
+    +managerAgent
+    +reflection
+    +fixedWorkflow
+    +constructor(options [provider, trace, mcp, store, external, runId, responsePolicy, onDraft, collected, progress])
+    +prepare(state)
+    +triage(state)
+    +plan(state)
+    +collect(state)
+    +investigateAndReview(state)
+    +release(state)
+    +stages()
+  }
+  class SimulationWorkflow {
+    +decide(severity)
+    +owns(incident)
+    +describe(severity, passed)
+  }
+}
+
+package "AI / database" {
+  class DatabaseConnection {
+    +website
+    +agent
+    +constructor(webPool, agentPool)
+    +query(database, sql, params)
+    +first(database, sql, params)
+    +transaction(database, work)
+    +close()
+  }
+}
+
+package "AI / factories" {
+  class StrategyFactory {
+    +{static} create(category)
+  }
+}
+
+package "AI / knowledge" {
+  class MitreAttackAdapter {
+    +catalog
+    +constructor(path)
+    +lookup(techniqueId)
+  }
+}
+
+package "AI / mcp" {
+  class McpAdapter {
+    +tools
+    +close
+    -request
+    +constructor(close, tools, request)
+    +call(name, args)
+  }
+  class McpSession {
+    +dispatch
+    +constructor(call)
+    +handle(message)
+  }
+  class McpToolServer {
+    +start()
+  }
+  class McpToolsFactory {
+    +config
+    +transport
+    +constructor(config, transport)
+    +create()
+  }
+  class ToolRateLimiter {
+    +client
+    +config
+    +tools
+    +close
+    +constructor(client, config)
+    +call(name, args)
+  }
+}
+
+package "AI / playbooks" {
+  class PlaybookLoader {
+    +load(category)
+    +loadAll()
+  }
+}
+
+package "AI / providers" {
+  class LangSmithTrace {
+    -config
+    -runId
+    -transport
+    -content
+    -failed
+    -queue
+    -controller
+    -reflectionCalls
+    -active
+    -sealed
+    +constructor(config, runId, transport)
+    +fullDebug()
+    -send(suffix, body)
+    -open(id, name, inputs, root)
+    -end(id, outputs, inputs)
+    +start(caseInput)
+    +span(name, fn, context)
+    +finish(status, report)
+  }
+  class TraceContent {
+    +full
+    +identities
+    +secrets
+    +constructor(config)
+    +remember(value, depth)
+    +text(value)
+    +project(value, depth, key)
+    +input(name, ctx)
+    +modelInput(ctx)
+    +output(name, result, ctx, reflectionCall)
+  }
+  class OllamaEmbeddings {
+    -config
+    +constructor(config)
+    +embedQuery(input)
+  }
+  class OllamaProvider {
+    -config
+    -chat
+    -calls
+    +constructor(config)
+    +calls()
+    +check()
+    +generate(role, payload, format, debug)
+  }
+  class PineconeMemoryProvider {
+    +config
+    +embeddings
+    +transport
+    +constructor(config, embeddings, transport)
+    +namespace(kind)
+    +post(path, body)
+    +embed(text)
+    +save(kind, id, text, metadata)
+    +digest(value)
+    +recall(alert, cutoff)
+    +remove(id)
+    +record(key, text, availableAt, confirmed, sourceId)
+  }
+}
+
+package "AI / repositories" {
+
+  class AlertRepository {
+    +constructor(database)
+    +enqueue(run, rows, now)
+    +next(run, now)
+    +claim(job, now)
+    +stage(job, name, ticket)
+    +retry(job, error)
+  }
+  class BaseRepository {
+    +database
+    +constructor(database)
+    +query(sql, params)
+    +first(sql, params)
+  }
+  class IncidentRepository {
+    +constructor(database)
+    +findReport(run, ticket)
+    +insert(db, key, report, alert, alertId)
+    +planStep(db, key, index, step, objective, outcome)
+  }
+  class MemoryRepository {
+    +constructor(database)
+    +next(run)
+    +markIndexed(run, item, id)
+  }
+}
+
+package "AI / services" {
+
+  class AlertService {
+    +titleFor(row)
+    +groupAlerts(db, r, options [restart, history])
+    +updatePresentation(db)
+  }
+  class DashboardService {
+    +activityReport(actor)
+    +dashboard(actor, detail)
+  }
+  class IncidentService {
+    +locked(run, fn)
+    +getCase(db, id)
+    +record(db, x, action, message, actor)
+    +notice(db, id, level, text, recipient)
+    +syncTimer(db, r, x, now)
+    +handoff(db, r, x, users, level, reason, now)
+    +deadlines(now)
+    +openTicket(db, r, users, alert)
+  }
+  class IntelligenceService {
+    +observe(row)
+    +indicators(a)
+    +nearby(db, a)
+    +brief(data)
+    +enrich(report, a, logs, options [historical])
+    +writeEvidence(db, prefix, key, report)
+  }
+  class ReputationService {
+    +queueLookup(report, enabled)
+    +backfill()
+  }
+  class ResolutionSlaService {
+    +setDeadline(db, incident, limits)
+    +ensureArrivalClock(db)
+  }
+  class ResponseService {
+    +validatePolicies(db, prefix)
+    +policy(alert, db, prefix)
+    +saveMemory(db, run, ticket)
+    +feedback(b, user)
+  }
+  class WebsiteBridge {
+    +asAlert(row)
+    +website(op, b)
+  }
+  class WorkflowService {
+    +finalizeSimulation(db, r, x, users)
+  }
+}
+
+package "AI / strategies" {
+  class InvestigationStrategy {
+    +category
+    +constructor(category)
+    +loadPlaybook()
+  }
+  class NetworkAttackStrategy {
+    +constructor()
+  }
+  class PhishingStrategy {
+    +constructor()
+  }
+  class UnauthorizedAccessStrategy {
+    +constructor()
+  }
+}
+
+AgentConfig ..> ConfigError : throws
+AgentServer ..> AgentConfig : creates
+AgentServer ..> AlertWorker : worker delegates
+AgentServer ..> DashboardService : dashboard and activity report delegates
+AgentServer ..> DatabaseConnection : database delegates
+AgentServer ..> IncidentService : deadlines delegate
+AgentServer ..> ReputationService : lookup delegates
+AgentServer ..> ResponseService : policy and feedback
+AgentServer ..> WebsiteBridge : API delegates
+AlertRepository --|> BaseRepository
+AlertService ..> AssessmentPolicy : assessment delegate
+AlertService ..> DatabaseConnection : database delegates
+AlertService ..> IntelligenceService : observe delegate
+AlertService ..> ResolutionSlaService : sqlTime delegate
+AlertService ..> WebsiteBridge : asAlert delegate
+AlertWorker ..> AlertRepository : creates
+AlertWorker ..> IncidentRepository : creates
+AlertWorker ..> IntelligenceService : enrich and writeEvidence
+AlertWorker ..> InvestigationEngine : engine factory
+AlertWorker ..> MemoryRepository : creates
+AlertWorker ..> ReputationService : queueLookup
+AlertWorker ..> ResponseService : policy delegate
+AlertWorker ..> ToolRateLimiter : limitedClient passed to engine
+BaseAgent --> OllamaProvider : provider
+BaseAgent ..> SourceAddressValidator : validation delegate
+DashboardService ..> DatabaseConnection : database delegates
+DashboardService ..> IncidentService : decode, tier and terminal delegates
+DashboardService ..> PlaybookLoader : loadPlaybook delegate
+DatabaseConnection <.. BaseRepository : queries via delegates
+IncidentRepository --|> BaseRepository
+IncidentService ..> DatabaseConnection : database delegates
+IncidentService ..> ResolutionSlaService : resolution deadline
+IntelligenceService ..> AgentConfig : toolConfig delegate
+IntelligenceService ..> DatabaseConnection : database delegates
+IntelligenceService ..> McpToolsFactory : createTools delegate
+IntelligenceService ..> ToolPlanningService : menuFor delegate
+InvestigationEngine ..> AgentConfig : liveConfig delegate
+InvestigationEngine ..> InputError : normalize may throw
+InvestigationEngine ..> InvalidOutput : creates
+InvestigationEngine ..> InvestigationDeadline : creates
+InvestigationEngine ..> InvestigationPipeline : stagesFor
+InvestigationEngine ..> McpAdapter : connect delegate
+InvestigationEngine ..> OllamaEmbeddings : creates
+InvestigationEngine ..> OllamaProvider : creates
+InvestigationEngine ..> PineconeMemoryProvider : pinecone factory
+InvestigationPipeline ..> GroundingService : sourceScope delegate
+InvestigationPipeline ..> InvalidOutput : creates
+InvestigationPipeline ..> ManagerAgent : creates
+InvestigationPipeline ..> McpAdapter : tool calls through injected client
+InvestigationPipeline ..> PlannerAgent : creates
+InvestigationPipeline ..> ReflectionAgent : creates
+InvestigationPipeline ..> ReviewPolicy : review delegates
+InvestigationPipeline ..> SOC1Agent : creates
+InvestigationPipeline ..> SOC2Agent : creates
+InvestigationPipeline ..> StrategyFactory : create
+InvestigationPipeline ..> ToolPlanningService : menu delegate
+InvestigationPipeline ..> ToolRateLimiter : injected limited client
+InvestigationStrategy ..> PlaybookLoader : loadPlaybook delegate
+ManagerAgent --|> BaseAgent
+ManagerAgent ..> ReviewPolicy : routeFor and checkRoute
+McpAdapter ..> McpToolServer : MCP protocol via child process
+McpToolServer ..> McpSession : creates
+McpToolServer ..> McpToolsFactory : createTools delegate
+McpToolsFactory ..> MitreAttackAdapter : lookup via createTools
+MemoryRepository --|> BaseRepository
+NetworkAttackStrategy --|> InvestigationStrategy
+OllamaProvider ..> InvalidOutput : creates
+PhishingStrategy --|> InvestigationStrategy
+PlannerAgent --|> BaseAgent
+PlannerAgent ..> ToolPlanningService : authorize
+ReflectionAgent --|> BaseAgent
+ReflectionAgent ..> ReviewPolicy : readAudit
+ReputationService ..> DatabaseConnection : database delegates
+ResolutionSlaService ..> DatabaseConnection : database delegates
+ResponseService ..> DatabaseConnection : database delegates
+ResponseService ..> IncidentService : feedback and history
+SOC1Agent --|> BaseAgent
+SOC2Agent --|> BaseAgent
+SOC2Agent ..> ReviewPolicy : needsEvidence
+StrategyFactory ..> NetworkAttackStrategy : creates
+StrategyFactory ..> PhishingStrategy : creates
+StrategyFactory ..> UnauthorizedAccessStrategy : creates
+ToolRateLimiter ..> McpAdapter : connectMcp delegate
+UnauthorizedAccessStrategy --|> InvestigationStrategy
+WebsiteBridge ..> IncidentService : incident delegates
+WebsiteBridge ..> IntelligenceService : observe and nearby delegates
+WebsiteBridge ..> ResolutionSlaService : arrival delegate
+WebsiteBridge ..> WorkflowService : finalizeSimulation delegate
+WorkflowService ..> IncidentService : incident operations
+WorkflowService ..> ResponseService : saveMemory
+WorkflowService ..> ReviewPolicy : monitoringMatches delegate
+WorkflowService ..> SimulationWorkflow : decides
+OllamaProvider ..> EvidenceBoundReview : extractive schema and validation
+ReviewPolicy ..> EvidenceBoundReview : certified evidence reconciliation
+BaseAgent ..> LangSmithTrace : trace spans
+InvestigationEngine ..> LangSmithTrace : reliable trace factory
+LangSmithTrace *-- TraceContent : content projection
+PineconeMemoryProvider --> OllamaEmbeddings : injected embedding provider
+@enduml

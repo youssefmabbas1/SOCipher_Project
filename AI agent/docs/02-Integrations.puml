@@ -1,0 +1,171 @@
+@startuml
+title SOCipher AI | Integrations
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+top to bottom direction
+
+package "AI / config" {
+  class AgentConfig {
+    +environment
+    +constructor(environment)
+    +tools()
+    +ollama()
+    +live()
+    +intervals()
+  }
+}
+
+package "AI / core" {
+  class InvestigationEngine {
+    -config
+    -connect
+    -onDraft
+    -budget
+    +run
+    +store
+    +constructor(config, options [connect, run, onDraft, budgetMs])
+    +investigate(payload, progress, responsePolicy)
+  }
+  class InvestigationPipeline {
+    +dependencies
+    +soc1
+    +planner
+    +soc2
+    +managerAgent
+    +reflection
+    +fixedWorkflow
+    +constructor(options [provider, trace, mcp, store, external, runId, responsePolicy, onDraft, collected, progress])
+    +prepare(state)
+    +triage(state)
+    +plan(state)
+    +collect(state)
+    +investigateAndReview(state)
+    +release(state)
+    +stages()
+  }
+}
+
+package "AI / knowledge" {
+  class MitreAttackAdapter {
+    +catalog
+    +constructor(path)
+    +lookup(techniqueId)
+  }
+}
+
+package "AI / mcp" {
+  class McpAdapter {
+    +tools
+    +close
+    -request
+    +constructor(close, tools, request)
+    +call(name, args)
+  }
+  class McpSession {
+    +dispatch
+    +constructor(call)
+    +handle(message)
+  }
+  class McpToolServer {
+    +start()
+  }
+  class McpToolsFactory {
+    +config
+    +transport
+    +constructor(config, transport)
+    +create()
+  }
+  class ToolRateLimiter {
+    +client
+    +config
+    +tools
+    +close
+    +constructor(client, config)
+    +call(name, args)
+  }
+}
+
+package "AI / providers" {
+  class LangSmithTrace {
+    -config
+    -runId
+    -transport
+    -content
+    -failed
+    -queue
+    -controller
+    -reflectionCalls
+    -active
+    -sealed
+    +constructor(config, runId, transport)
+    +fullDebug()
+    -send(suffix, body)
+    -open(id, name, inputs, root)
+    -end(id, outputs, inputs)
+    +start(caseInput)
+    +span(name, fn, context)
+    +finish(status, report)
+  }
+  class TraceContent {
+    +full
+    +identities
+    +secrets
+    +constructor(config)
+    +remember(value, depth)
+    +text(value)
+    +project(value, depth, key)
+    +input(name, ctx)
+    +modelInput(ctx)
+    +output(name, result, ctx, reflectionCall)
+  }
+  class OllamaEmbeddings {
+    -config
+    +constructor(config)
+    +embedQuery(input)
+  }
+  class OllamaProvider {
+    -config
+    -chat
+    -calls
+    +constructor(config)
+    +calls()
+    +check()
+    +generate(role, payload, format, debug)
+  }
+  class PineconeMemoryProvider {
+    +config
+    +embeddings
+    +transport
+    +constructor(config, embeddings, transport)
+    +namespace(kind)
+    +post(path, body)
+    +embed(text)
+    +save(kind, id, text, metadata)
+    +digest(value)
+    +recall(alert, cutoff)
+    +remove(id)
+    +record(key, text, availableAt, confirmed, sourceId)
+  }
+}
+
+InvestigationEngine ..> AgentConfig : liveConfig delegate
+InvestigationEngine ..> InvestigationPipeline : stagesFor
+InvestigationEngine ..> McpAdapter : connect delegate
+InvestigationEngine ..> OllamaEmbeddings : creates
+InvestigationEngine ..> OllamaProvider : creates
+InvestigationEngine ..> PineconeMemoryProvider : pinecone factory
+InvestigationPipeline ..> McpAdapter : tool calls through injected client
+InvestigationPipeline ..> ToolRateLimiter : injected limited client
+McpAdapter ..> McpToolServer : MCP protocol via child process
+McpToolServer ..> McpSession : creates
+McpToolServer ..> McpToolsFactory : createTools delegate
+McpToolsFactory ..> MitreAttackAdapter : lookup via createTools
+ToolRateLimiter ..> McpAdapter : connectMcp delegate
+InvestigationEngine ..> LangSmithTrace : reliable trace factory
+LangSmithTrace *-- TraceContent : content projection
+PineconeMemoryProvider --> OllamaEmbeddings : injected embedding provider
+@enduml
