@@ -1,0 +1,18 @@
+{
+  "id": "endpoint-02",
+  "hostname": "internal-server-01",
+  "role": "server",
+  "ip": "10.10.20.10",
+  "gateway": "10.10.20.254",
+  "capabilities": {
+    "identity": true,
+    "email": false,
+    "sessions": true,
+    "network": true
+  },
+  "services": {
+    "controlPort": 4200,
+    "authentication": "/identity/login",
+    "session": "/identity/me"
+  }
+}

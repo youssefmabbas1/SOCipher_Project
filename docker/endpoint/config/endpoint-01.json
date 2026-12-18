@@ -1,0 +1,18 @@
+{
+  "id": "endpoint-01",
+  "hostname": "employee-pc-01",
+  "role": "workstation",
+  "ip": "10.10.10.10",
+  "gateway": "10.10.10.254",
+  "capabilities": {
+    "identity": false,
+    "email": true,
+    "sessions": false,
+    "network": true
+  },
+  "services": {
+    "smtpPort": 2525,
+    "controlPort": 4200,
+    "mailbox": "lab-v2/mailbox"
+  }
+}
